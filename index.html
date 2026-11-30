@@ -81,7 +81,7 @@ button:disabled{opacity:.35;cursor:default}
 <body>
 <div class="band">
 <h1>1024字 当てクイズ</h1>
-<p class="lead">小学校で習う1026字から「正」と「誤」を除いた<b>1024字</b>のうち、1字を思い浮かべてください。画数・部首・読み方についての<b>はい／いいえの10問</b>で、その字を当てます。</p>
+<p class="lead">小学校で習う1026字から「正」と「誤」を除いた<b>1024字</b>のうち、1字を思い浮かべてください。画数・部首・読み方についての<b>はい／いいえの10問</b>で、その字を当てます。どの質問も、条件は1つだけです。</p>
 
 <div class="play" id="quiz">
 <section class="sheet" aria-live="polite">
@@ -116,7 +116,7 @@ button:disabled{opacity:.35;cursor:default}
 <div class="acts"><button class="pri" id="again" type="button">もう一度あそぶ</button><button id="redo" type="button">最後の答えをやり直す</button></div>
 </div>
 </div>
-<h3 class="rh">あなたの10問の答え</h3>
+<h3 class="rh" id="rh">あなたの答え</h3>
 <ol class="rlog" id="rlog"></ol>
 </section>
 </div>
@@ -124,9 +124,9 @@ button:disabled{opacity:.35;cursor:default}
 <section class="band how">
 <h2>なぜ10問で必ず当たるのか</h2>
 <div class="cols">
-<p>1024は2を10回かけた数（2<sup>10</sup>）です。10問で当てるには、どの質問でも残りの候補をぴったり半分に分ける必要があります。1024字→512字→256字…と半分ずつ減り、10問目でちょうど1字になります。</p>
-<p>画数や読みのような一つの性質だけでは、ぴったり半分になることはめったにありません。そのため、2つや3つの条件を組み合わせた質問もあります。どの質問の分かれ方も、全字のデータで確かめてあります。</p>
-<p>答えによって次の質問が変わります。質問の分かれ道は1023か所あり、たどり方は1024通りで、それぞれが別の1字に行き着きます。</p>
+<p>1024は2を10回かけた数（2<sup>10</sup>）です。どの質問も残りの候補をぴったり半分に分けるので、1024字→512字→256字…と減り、10問目でちょうど1字になります。</p>
+<p>質問はどれも、画数・部首・読みのうち1つの条件だけです。ぴったり半分に分けるために、「画数が4画から9画まで」や「五十音順で『エ』から『シ』まで」のような範囲の質問も使っています。どの質問の分かれ方も、全字のデータで確かめてあります。</p>
+<p>答えによって次の質問が変わり、たどり方は1024通りあって、それぞれが別の1字に行き着きます。「司」と「史」は画数・部首・読みがすべて同じなので、この2字だけは言葉で見分けます。</p>
 </div>
 </section>
 
@@ -142,10 +142,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const path={};
 let ans="";
 const nodeAt=p=>{let t=T;for(const c of p)t=c==="y"?t.y:t.n;return t};
+const count=t=>t.k?1:count(t.y)+count(t.n);
+const isDone=()=>!!(T&&nodeAt(ans).k);
 const qText=t=>t.op==="one"?t.q[0]+"？":PRE[t.op]+"　"+t.q.map((p,i)=>MARK[i]+p).join("　");
 function drawLog(){
   $("log").innerHTML=[...Array(N)].map((_,i)=>{const done=i<ans.length;const t=done?nodeAt(ans.slice(0,i)):null;return `<li class="${i===ans.length?"now":""}"><span class="n">問${i+1}</span><span class="m k">${done?(ans[i]==="y"?"○":"×"):""}</span><span class="t">${t?esc(t.op==="one"?t.q[0]:t.q.join("／")):""}</span></li>`}).join("");
-  $("left").innerHTML=`残りの候補 <b>${2**(N-ans.length)}</b> 字`;
+  $("left").innerHTML=`残りの候補 <b>${count(nodeAt(ans))}</b> 字`;
 }
 function drawQ(){
   const t=nodeAt(ans);
@@ -164,16 +166,17 @@ function drawResult(){
   $("resTitle").textContent=`思い浮かべたのは「${c}」ですね？`;
   $("facts").innerHTML=facts(c);
   $("rlog").innerHTML=[...ans].map((v,i)=>`<li><span class="m k">${v==="y"?"○":"×"}</span><span>問${i+1}　${esc(qText(nodeAt(ans.slice(0,i))))}<b>${v==="y"?"はい":"いいえ"}</b></span></li>`).join("");
+  $("rh").textContent=`あなたの答え（${ans.length}問）`;
   $("chkIn").value="";$("chkOut").textContent="";
   const m=$("maru");m.style.animation="none";void m.getBoundingClientRect();m.style.animation="";
 }
 function render(){
-  const done=ans.length>=N;
+  const done=isDone();
   $("quiz").hidden=done;$("result").hidden=!done;
   drawLog();
   if(done)drawResult();else drawQ();
 }
-function answer(v){if(T&&ans.length<N){ans+=v;render()}}
+function answer(v){if(T&&!isDone()){ans+=v;render()}}
 function back(){if(ans.length){ans=ans.slice(0,-1);render()}}
 $("yes").addEventListener("click",()=>answer("y"));
 $("no").addEventListener("click",()=>answer("n"));
@@ -183,8 +186,8 @@ $("redo").addEventListener("click",back);
 document.addEventListener("keydown",e=>{
   if(e.target.closest("input,textarea")||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toLowerCase();
-  if(k==="y"&&ans.length<N){e.preventDefault();answer("y")}
-  else if(k==="n"&&ans.length<N){e.preventDefault();answer("n")}
+  if(k==="y"&&!isDone()){e.preventDefault();answer("y")}
+  else if(k==="n"&&!isDone()){e.preventDefault();answer("n")}
   else if(e.key==="Backspace"&&ans.length){e.preventDefault();back()}
 });
 $("chkForm").addEventListener("submit",e=>{
