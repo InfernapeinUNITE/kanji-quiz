@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1024字 当てクイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a classroom guessing game, calm and clear
+   IDEA a kanji practice notebook: blue ruled squares with dotted crosses, marked in red pen
+   PICTURE the question sheet, large, beside the ten answer squares that fill with red ○ and ×
+   COLOUR white paper, navy ink, notebook blue rules, red pen for marks and the reveal
+   TYPE Klee One (textbook-style kanji and questions) + BIZ UDPGothic (school UD text)
+   LAYOUT title across the top, question sheet and answer column side by side; phone stacks title, sheet, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121826);--ink:light-dark(#1d2230,#eef1f7);--mute:light-dark(#566075,#a9b2c5);--grid:light-dark(#9fb9e3,#3d5b8c);--dash:light-dark(#cad9f1,#2c4268);--red:light-dark(#d4231b,#ff6e61);--blue:light-dark(#1d4ea6,#91b3ff);--onblue:light-dark(#ffffff,#0f1626);--sheet:light-dark(#f4f8fe,#18213a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.k{font-family:"Klee One","UD Digi Kyokasho N-R","YuKyokasho","Hiragino Mincho ProN",serif;font-weight:600}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lead{margin:0 0 24px;max-width:46em;color:var(--mute)}
+.lead b{color:var(--ink)}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px 40px;align-items:start}
+.sheet{background:var(--sheet);border:1px solid var(--grid);border-radius:4px;padding:clamp(20px,3vw,36px);min-height:340px;display:flex;flex-direction:column;background-image:repeating-linear-gradient(to bottom,transparent 0 47px,var(--dash) 47px 48px)}
+.qno{font-size:20px;color:var(--red);margin:0 0 6px}
+.qpre{margin:0 0 14px;font-weight:700;font-size:18px}
+.conds{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:12px}
+.conds li{font-size:clamp(24px,3.2vw,34px);line-height:1.3;display:flex;gap:12px;align-items:baseline;text-wrap:balance}
+.conds li span{flex:none;color:var(--red);font-size:.8em}
+.conds.solo li{font-size:clamp(28px,4vw,42px)}
+.btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btns .hint{flex:1 1 100%;font-size:14px;color:var(--mute);margin:0}
+button{font:inherit;font-weight:700;min-height:52px;padding:0 28px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;font-size:18px}
+button.pri{background:var(--blue);color:var(--onblue)}
+button.lite{border-color:transparent;background:transparent;padding:0 10px;font-weight:400;font-size:16px;text-decoration:underline}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.side h2{font-size:16px;margin:0 0 8px}
+.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--grid)}
+.log li{display:grid;grid-template-columns:2.4em 40px minmax(0,1fr);gap:10px;align-items:center;border-bottom:1px solid var(--grid);min-height:44px;font-size:14px;line-height:1.35;padding:2px 0}
+.log li.now{background:var(--sheet)}
+.log .n{color:var(--mute);text-align:right}
+.log .m{width:40px;height:40px;display:grid;place-items:center;font-size:26px;color:var(--red);box-shadow:inset 0 0 0 1px var(--grid);background:repeating-linear-gradient(to right,var(--dash) 0 3px,transparent 3px 6px) center/100% 1px no-repeat,repeating-linear-gradient(to bottom,var(--dash) 0 3px,transparent 3px 6px) center/1px 100% no-repeat}
+.log .t{color:var(--mute);overflow-wrap:anywhere}
+.left{font-size:14px;color:var(--mute);margin:10px 0 0}
+.left b{color:var(--ink);font-size:18px}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px 44px;align-items:start}
+.big{position:relative;width:min(240px,62vw);aspect-ratio:1;display:grid;place-items:center;font-size:min(170px,44vw);line-height:1;box-shadow:inset 0 0 0 2px var(--grid);background:repeating-linear-gradient(to right,var(--dash) 0 5px,transparent 5px 10px) center/100% 2px no-repeat,repeating-linear-gradient(to bottom,var(--dash) 0 5px,transparent 5px 10px) center/2px 100% no-repeat}
+.big svg{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none;overflow:visible}
+.big path{fill:none;stroke:var(--red);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:0;animation:draw 1.1s ease-out}
+@keyframes draw{from{stroke-dashoffset:1200}}
+@media(prefers-reduced-motion:reduce){.big path{animation:none}}
+.res h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 20px;max-width:560px}
+.facts dt{color:var(--mute)}
+.facts dd{margin:0;font-weight:700}
+.chk{border-top:1px solid var(--grid);padding-top:16px;max-width:620px}
+.chk label{display:block;font-weight:700;margin-bottom:8px}
+.chk form{display:flex;flex-wrap:wrap;gap:10px}
+.chk input{font:inherit;font-size:24px;width:3.4em;min-height:52px;padding:0 10px;border:2px solid var(--grid);border-radius:8px;background:var(--bg);color:var(--ink);text-align:center}
+#chkOut{margin:12px 0 0;min-height:1.6em}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.rh{font-size:18px;margin:36px 0 8px}
+.rlog{list-style:none;margin:0;padding:0;border-top:1px solid var(--grid);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));column-gap:32px}
+.rlog li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;border-bottom:1px solid var(--grid);padding:6px 0;font-size:15px;line-height:1.45}
+.rlog b{margin-left:.6em;color:var(--red);white-space:nowrap}
+.rlog .m,.log .m{width:40px;height:40px;display:grid;place-items:center;font-size:26px;color:var(--red);box-shadow:inset 0 0 0 1px var(--grid);background:repeating-linear-gradient(to right,var(--dash) 0 3px,transparent 3px 6px) center/100% 1px no-repeat,repeating-linear-gradient(to bottom,var(--dash) 0 3px,transparent 3px 6px) center/1px 100% no-repeat}
+.how{border-top:1px solid var(--grid)}
+.how h2{font-size:22px;margin:0 0 12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:14px 40px}
+.cols p{margin:0}
+[hidden]{display:none!important}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}.log{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border:0}.log li{display:block;border:0;min-height:0;padding:0}.log li .n,.log li .t{display:none}.log .m{width:100%;height:auto;aspect-ratio:1;font-size:20px}.log li.now .m{background-color:var(--sheet)}}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr)}.big{justify-self:center}.btns button{flex:1 1 0;padding:0 12px}.btns .lite{flex:0 0 auto}.sheet{min-height:0}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>1024字 当てクイズ</h1>
+<p class="lead">小学校で習う1026字から「正」と「誤」を除いた<b>1024字</b>のうち、1字を思い浮かべてください。画数・部首・読み方についての<b>はい／いいえの10問</b>で、その字を当てます。</p>
+
+<div class="play" id="quiz">
+<section class="sheet" aria-live="polite">
+<p class="qno k" id="qno">問1</p>
+<p class="qpre" id="qpre">問題を読み込んでいます…</p>
+<ol class="conds k" id="conds"></ol>
+<div class="btns">
+<button class="pri" id="yes" type="button">はい</button>
+<button id="no" type="button">いいえ</button>
+<button class="lite" id="back" type="button">ひとつ戻る</button>
+<p class="hint">読みは常用漢字表の音読み・訓読みで、雨の「あま」のような特別な読みは数えません。部首は漢和辞典での分け方です。キーボードでは Y＝はい、N＝いいえ、Backspace＝戻る。</p>
+</div>
+</section>
+<aside class="side">
+<h2>これまでの答え</h2>
+<ol class="log" id="log"></ol>
+<p class="left" id="left"></p>
+</aside>
+</div>
+
+<section id="result" hidden>
+<div class="res">
+<div class="big k" id="bigK">一<svg viewBox="0 0 100 100" aria-hidden="true"><path id="maru" d="M54 6C80 6 96 26 94 50C92 76 72 94 48 93C22 92 5 72 7 47C9 24 28 7 56 9C64 10 70 12 75 15"/></svg></div>
+<div>
+<h2 id="resTitle">思い浮かべたのは「一」ですね？</h2>
+<dl class="facts" id="facts"></dl>
+<div class="chk">
+<label for="chkIn">違っていたら、思い浮かべた字を入れてください。どの問題で答えが分かれたかを調べます。</label>
+<form id="chkForm"><input id="chkIn" maxlength="1" autocomplete="off" aria-describedby="chkOut"><button type="submit">調べる</button></form>
+<p id="chkOut" aria-live="polite"></p>
+</div>
+<div class="acts"><button class="pri" id="again" type="button">もう一度あそぶ</button><button id="redo" type="button">最後の答えをやり直す</button></div>
+</div>
+</div>
+<h3 class="rh">あなたの10問の答え</h3>
+<ol class="rlog" id="rlog"></ol>
+</section>
+</div>
+
+<section class="band how">
+<h2>なぜ10問で必ず当たるのか</h2>
+<div class="cols">
+<p>1024は2を10回かけた数（2<sup>10</sup>）です。10問で当てるには、どの質問でも残りの候補をぴったり半分に分ける必要があります。1024字→512字→256字…と半分ずつ減り、10問目でちょうど1字になります。</p>
+<p>画数や読みのような一つの性質だけでは、ぴったり半分になることはめったにありません。そのため、2つや3つの条件を組み合わせた質問もあります。どの質問の分かれ方も、全字のデータで確かめてあります。</p>
+<p>答えによって次の質問が変わります。質問の分かれ道は1023か所あり、たどり方は1024通りで、それぞれが別の1字に行き着きます。</p>
+</div>
+</section>
+
+<script>
+{
+let T=null,A=null;
+const N=10;
+const POS={"へん":"左側（へん）","つくり":"右側（つくり）","かんむり":"上（かんむり）","あし":"下（あし）","たれ":"たれ","にょう":"にょう","かまえ":"かまえ","全体":"字全体","その他":"その他"};
+const PRE={one:"",and:"次の①と②の両方に当てはまる？",or:"次の①と②のうち、少なくとも1つに当てはまる？",andnot:"①に当てはまり、しかも②には当てはまらない？",or_and:"①に当てはまる？　または、②と③の両方に当てはまる？",and_or:"①に当てはまり、さらに②か③の少なくとも1つに当てはまる？"};
+const MARK=["①","②","③"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const path={};
+let ans="";
+const nodeAt=p=>{let t=T;for(const c of p)t=c==="y"?t.y:t.n;return t};
+const qText=t=>t.op==="one"?t.q[0]+"？":PRE[t.op]+"　"+t.q.map((p,i)=>MARK[i]+p).join("　");
+function drawLog(){
+  $("log").innerHTML=[...Array(N)].map((_,i)=>{const done=i<ans.length;const t=done?nodeAt(ans.slice(0,i)):null;return `<li class="${i===ans.length?"now":""}"><span class="n">問${i+1}</span><span class="m k">${done?(ans[i]==="y"?"○":"×"):""}</span><span class="t">${t?esc(t.op==="one"?t.q[0]:t.q.join("／")):""}</span></li>`}).join("");
+  $("left").innerHTML=`残りの候補 <b>${2**(N-ans.length)}</b> 字`;
+}
+function drawQ(){
+  const t=nodeAt(ans);
+  $("qno").textContent=`問${ans.length+1}`;
+  $("qpre").textContent=PRE[t.op];$("qpre").hidden=t.op==="one";
+  $("conds").className="conds k"+(t.op==="one"?" solo":"");
+  $("conds").innerHTML=t.op==="one"?`<li>${esc(t.q[0])}？</li>`:t.q.map((p,i)=>`<li><span>${MARK[i]}</span>${esc(p)}</li>`).join("");
+  $("back").disabled=!ans.length;
+}
+const fmt=a=>a.length?a.map(x=>x.replace(".","・")).join("、"):"なし";
+const fmx=(a,x)=>fmt(a)+(x&&x.length?`（特別な読み：${fmt(x)}）`:"");
+function facts(c){const r=A[c];return `<dt>画数</dt><dd>${r.strokes}画</dd><dt>部首</dt><dd>${esc(r.rad_name)}（${esc(r.rad_disp)}）・${POS[r.rad_pos]||esc(r.rad_pos)}</dd><dt>音読み</dt><dd>${esc(fmx(r.on,r.ox))}</dd><dt>訓読み</dt><dd>${esc(fmx(r.kun,r.kx))}</dd>`}
+function drawResult(){
+  const c=nodeAt(ans).k;
+  $("bigK").firstChild.textContent=c;
+  $("resTitle").textContent=`思い浮かべたのは「${c}」ですね？`;
+  $("facts").innerHTML=facts(c);
+  $("rlog").innerHTML=[...ans].map((v,i)=>`<li><span class="m k">${v==="y"?"○":"×"}</span><span>問${i+1}　${esc(qText(nodeAt(ans.slice(0,i))))}<b>${v==="y"?"はい":"いいえ"}</b></span></li>`).join("");
+  $("chkIn").value="";$("chkOut").textContent="";
+  const m=$("maru");m.style.animation="none";void m.getBoundingClientRect();m.style.animation="";
+}
+function render(){
+  const done=ans.length>=N;
+  $("quiz").hidden=done;$("result").hidden=!done;
+  drawLog();
+  if(done)drawResult();else drawQ();
+}
+function answer(v){if(T&&ans.length<N){ans+=v;render()}}
+function back(){if(ans.length){ans=ans.slice(0,-1);render()}}
+$("yes").addEventListener("click",()=>answer("y"));
+$("no").addEventListener("click",()=>answer("n"));
+$("back").addEventListener("click",back);
+$("again").addEventListener("click",()=>{ans="";render();window.scrollTo({top:0})});
+$("redo").addEventListener("click",back);
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea")||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==="y"&&ans.length<N){e.preventDefault();answer("y")}
+  else if(k==="n"&&ans.length<N){e.preventDefault();answer("n")}
+  else if(e.key==="Backspace"&&ans.length){e.preventDefault();back()}
+});
+$("chkForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const c=[...$("chkIn").value.trim()][0]||"",out=$("chkOut");
+  if(!c){out.textContent="字を1つ入れてください。";return}
+  if(c==="正"||c==="誤"){out.textContent=`「${c}」はこのクイズでは除いている字です。`;return}
+  const p=path[c];
+  if(!p){out.textContent=`「${c}」は対象の1024字（小学校で習う漢字）に入っていません。`;return}
+  if(p===ans){out.textContent=`「${c}」で合っています。`;return}
+  let i=0;while(p[i]===ans[i])i++;
+  const t=nodeAt(p.slice(0,i)),r=A[c];
+  out.textContent=`問${i+1}で分かれました。「${c}」なら、この問題の答えは「${p[i]==="y"?"はい":"いいえ"}」です（あなたの答えは「${ans[i]==="y"?"はい":"いいえ"}」）。問${i+1}：${qText(t)}　「${c}」は${r.strokes}画の字で、部首は${r.rad_name}（${r.rad_disp}、位置は${POS[r.rad_pos]||r.rad_pos}）、音読みは${fmt(r.on)}、訓読みは${fmt(r.kun)}です。`;
+});
+let saved="";
+const start=d=>{if(d&&typeof d.ans==="string"&&/^[yn]{0,10}$/.test(d.ans))saved=d.ans;
+  fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+    T=d.tree;A=d.attr;
+    (function dfs(t,p){if(t.k){path[t.k]=p;return}dfs(t.y,p+"y");dfs(t.n,p+"n")})(T,"");
+    ans=saved;render();
+  }).catch(()=>{$("qpre").hidden=false;$("qpre").textContent="問題のデータを読み込めませんでした。ページを再読み込みしてください。";$("yes").disabled=$("no").disabled=true});
+};
+window.claude?.hot?.snapshot?.(()=>({ans}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
