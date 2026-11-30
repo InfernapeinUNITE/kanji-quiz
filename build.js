@@ -66,11 +66,11 @@ if (RANGES >= 2) {
   const O = [..."あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわん"], A2 = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
   for (let i = 0; i < O.length; i++) for (let j = i + 1; j < O.length; j++) {
     const set = O.slice(i, j + 1).join("");
-    add(`音読みのどれかが、五十音順で「${A2(O[i])}」から「${A2(O[j])}」まで（濁る音もふくむ）で始まる`, r => r.on.some(x => set.includes(base(x[0]))));
-    add(`訓読みのどれかが、五十音順で「${O[i]}」から「${O[j]}」まで（濁る音もふくむ）で始まる`, r => r.kun.some(x => set.includes(base(x[0]))));
+    add(`音読みのどれかが、五十音表の「${A2(O[i])}」〜「${A2(O[j])}」（色のついた字）で始まる（濁る音もふくむ）`, r => r.on.some(x => set.includes(base(x[0]))));
+    add(`訓読みのどれかが、五十音表の「${O[i]}」〜「${O[j]}」（色のついた字）で始まる（濁る音もふくむ）`, r => r.kun.some(x => set.includes(base(x[0]))));
     if (RANGES < 3) continue;
-    add(`音読みのどれかが、五十音順で「${A2(O[i])}」から「${A2(O[j])}」までで始まる（濁る音はふくまない）`, r => r.on.some(x => set.includes(hira(x[0]))));
-    add(`訓読みのどれかが、五十音順で「${O[i]}」から「${O[j]}」までで始まる（濁る音はふくまない）`, r => r.kun.some(x => set.includes(x[0])));
+    add(`音読みのどれかが、五十音表の「${A2(O[i])}」〜「${A2(O[j])}」（色のついた字）で始まる（濁る音はふくまない）`, r => r.on.some(x => set.includes(hira(x[0]))));
+    add(`訓読みのどれかが、五十音表の「${O[i]}」〜「${O[j]}」（色のついた字）で始まる（濁る音はふくまない）`, r => r.kun.some(x => set.includes(x[0])));
   }
 }
 // RANGES=3 also: reading-count and on-length questions; without these (or the unvoiced ranges above) no 10-question exact tree exists

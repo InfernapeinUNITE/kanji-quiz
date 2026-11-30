@@ -31,6 +31,11 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:
 .conds li{font-size:clamp(24px,3.2vw,34px);line-height:1.3;display:flex;gap:12px;align-items:baseline;text-wrap:balance}
 .conds li span{flex:none;color:var(--red);font-size:.8em}
 .conds.solo li{font-size:clamp(28px,4vw,42px)}
+.kana{display:grid;grid-template-columns:repeat(10,minmax(0,2.4em));grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:3px;margin:0 0 8px;direction:rtl;width:max-content;max-width:100%}
+.kana span{direction:ltr;display:grid;place-items:center;aspect-ratio:1;font-size:18px;border:1px solid var(--grid);border-radius:4px;color:var(--mute);background:var(--bg)}
+.kana span.on{background:var(--red);border-color:var(--red);color:var(--onblue);font-weight:700}
+.kana span.gap{visibility:hidden}
+.knote{margin:0 0 20px;font-size:14px;color:var(--mute)}
 .btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .btns .hint{flex:1 1 100%;font-size:14px;color:var(--mute);margin:0}
 button{font:inherit;font-weight:700;min-height:52px;padding:0 28px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;font-size:18px}
@@ -88,6 +93,7 @@ button:disabled{opacity:.35;cursor:default}
 <p class="qno k" id="qno">問1</p>
 <p class="qpre" id="qpre">問題を読み込んでいます…</p>
 <ol class="conds k" id="conds"></ol>
+<div id="kanaBox" hidden><div class="kana k" id="kana" role="img"></div><p class="knote" id="knote"></p></div>
 <div class="btns">
 <button class="pri" id="yes" type="button">はい</button>
 <button id="no" type="button">いいえ</button>
@@ -156,6 +162,19 @@ function drawQ(){
   $("conds").className="conds k"+(t.op==="one"?" solo":"");
   $("conds").innerHTML=t.op==="one"?`<li>${esc(t.q[0])}？</li>`:t.q.map((p,i)=>`<li><span>${MARK[i]}</span>${esc(p)}</li>`).join("");
   $("back").disabled=!ans.length;
+  drawKana(t.q[0]);
+}
+// 五十音表: columns あ行…わ行 (right to left like a printed table), rows あ段…お段; "" = empty cell
+const GOJU="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや ゆ よらりるれろわ   ん";
+const kata=c=>String.fromCharCode(c.charCodeAt(0)+0x60);
+function drawKana(q){
+  const m=q.match(/^(音|訓)読みのどれかが、五十音表の「(.)」〜「(.)」.*（(濁る音[^）]*)）$/);
+  $("kanaBox").hidden=!m;if(!m)return;
+  const on=m[1]==="音",h=c=>on?String.fromCharCode(c.charCodeAt(0)-0x60):c,from=GOJU.indexOf(h(m[2])),to=GOJU.indexOf(h(m[3]));
+  const hit=[];
+  $("kana").innerHTML=[...GOJU].map((c,i)=>{if(c===" ")return '<span class="gap"></span>';const y=i>=from&&i<=to;if(y)hit.push(on?kata(c):c);return `<span class="${y?"on":""}">${on?kata(c):c}</span>`}).join("");
+  $("kana").setAttribute("aria-label","色のついた字："+hit.join("、"));
+  $("knote").textContent=m[4]==="濁る音もふくむ"?(on?"濁る音もふくみます（「カ」に色があれば「ガ」も、「ハ」に色があれば「バ」「パ」も同じ）。":"濁る音もふくみます（「か」に色があれば「が」も、「は」に色があれば「ば」「ぱ」も同じ）。"):(on?"濁る音（ガ・ザ・ダ・バ・パ行）はふくみません。":"濁る音（が・ざ・だ・ば・ぱ行）はふくみません。");
 }
 const fmt=a=>a.length?a.map(x=>x.replace(".","・")).join("、"):"なし";
 const fmx=(a,x)=>fmt(a)+(x&&x.length?`（特別な読み：${fmt(x)}）`:"");
