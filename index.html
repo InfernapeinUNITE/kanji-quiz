@@ -31,6 +31,8 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:
 /* question written on the ruled lines: one rule under each text line (1lh), never through the text */
 .conds li{font-size:clamp(19px,1.4vw + 14px,32px);line-height:1.55;display:flex;gap:12px;align-items:baseline;text-wrap:balance;word-break:auto-phrase;background:repeating-linear-gradient(to bottom,transparent 0 calc(1lh - 1px),var(--grid) calc(1lh - 1px) 1lh)}
 .conds li span{flex:none;color:var(--red);font-size:.8em}
+.sub{color:var(--mute);font-size:.85em}
+.conds .sub{font-size:.6em}
 .conds.solo li{font-size:clamp(22px,2vw + 15px,40px)}
 .kcap{margin:0 0 10px;font-weight:700;font-size:17px}
 .kana{display:grid;grid-template-columns:repeat(10,minmax(0,2.6em));grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:3px;margin:0 0 8px;direction:rtl;width:max-content;max-width:100%}
@@ -149,6 +151,8 @@ const MARK=["①","②","③"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const path={};
+// （…）の補足は小さく表示
+const sub=s=>esc(s).replace(/（[^）]*）/g,'<small class="sub">$&</small>');
 let ans="";
 const nodeAt=p=>{let t=T;for(const c of p)t=c==="y"?t.y:t.n;return t};
 const count=t=>t.k?1:count(t.y)+count(t.n);
@@ -163,7 +167,7 @@ function drawQ(){
   $("qno").textContent=`問${ans.length+1}`;
   $("qpre").textContent=PRE[t.op];$("qpre").hidden=t.op==="one";
   $("conds").className="conds k"+(t.op==="one"?" solo":"");
-  $("conds").innerHTML=t.op==="one"?`<li>${esc(t.q[0])}？</li>`:t.q.map((p,i)=>`<li><span>${MARK[i]}</span>${esc(p)}</li>`).join("");
+  $("conds").innerHTML=t.op==="one"?`<li><div>${sub(t.q[0])}？</div></li>`:t.q.map((p,i)=>`<li><span>${MARK[i]}</span><div>${sub(p)}</div></li>`).join("");
   $("back").disabled=!ans.length;
   drawKana(t.q[0]);
 }
@@ -188,7 +192,7 @@ function drawResult(){
   $("bigK").firstChild.textContent=c;
   $("resTitle").textContent=`思い浮かべたのは「${c}」ですね？`;
   $("facts").innerHTML=facts(c);
-  $("rlog").innerHTML=[...ans].map((v,i)=>`<li><span class="m k">${v==="y"?"○":"×"}</span><span>問${i+1}　${esc(qText(nodeAt(ans.slice(0,i))))}<b>${v==="y"?"はい":"いいえ"}</b></span></li>`).join("");
+  $("rlog").innerHTML=[...ans].map((v,i)=>`<li><span class="m k">${v==="y"?"○":"×"}</span><span>問${i+1}　${sub(qText(nodeAt(ans.slice(0,i))))}<b>${v==="y"?"はい":"いいえ"}</b></span></li>`).join("");
   $("rh").textContent=`あなたの答え（${ans.length}問）`;
   $("chkIn").value="";$("chkOut").textContent="";
   const m=$("maru");m.style.animation="none";void m.getBoundingClientRect();m.style.animation="";
