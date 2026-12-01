@@ -24,20 +24,22 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:
 .lead{margin:0 0 24px;max-width:46em;color:var(--mute)}
 .lead b{color:var(--ink)}
 .play{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px 40px;align-items:start}
-.sheet{background:var(--sheet);border:1px solid var(--grid);border-radius:4px;padding:clamp(20px,3vw,36px);min-height:340px;display:flex;flex-direction:column;background-image:repeating-linear-gradient(to bottom,transparent 0 47px,var(--dash) 47px 48px)}
+.sheet{background:var(--sheet);border:1px solid var(--grid);border-radius:4px;padding:clamp(20px,3vw,36px);min-height:340px;display:flex;flex-direction:column}
 .qno{font-size:20px;color:var(--red);margin:0 0 6px}
 .qpre{margin:0 0 14px;font-weight:700;font-size:18px}
 .conds{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:12px}
-.conds li{font-size:clamp(24px,3.2vw,34px);line-height:1.3;display:flex;gap:12px;align-items:baseline;text-wrap:balance}
+/* question written on the ruled lines: one rule under each text line (1lh), never through the text */
+.conds li{font-size:clamp(19px,1.4vw + 14px,32px);line-height:1.55;display:flex;gap:12px;align-items:baseline;text-wrap:balance;word-break:auto-phrase;background:repeating-linear-gradient(to bottom,transparent 0 calc(1lh - 1px),var(--grid) calc(1lh - 1px) 1lh)}
 .conds li span{flex:none;color:var(--red);font-size:.8em}
-.conds.solo li{font-size:clamp(28px,4vw,42px)}
-.kana{display:grid;grid-template-columns:repeat(10,minmax(0,2.4em));grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:3px;margin:0 0 8px;direction:rtl;width:max-content;max-width:100%}
-.kana span{direction:ltr;display:grid;place-items:center;aspect-ratio:1;font-size:18px;border:1px solid var(--grid);border-radius:4px;color:var(--mute);background:var(--bg)}
+.conds.solo li{font-size:clamp(22px,2vw + 15px,40px)}
+.kcap{margin:0 0 10px;font-weight:700;font-size:17px}
+.kana{display:grid;grid-template-columns:repeat(10,minmax(0,2.6em));grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:3px;margin:0 0 8px;direction:rtl;width:max-content;max-width:100%}
+.kana span{direction:ltr;display:grid;place-items:center;aspect-ratio:1;font-size:clamp(16px,4.6vw,19px);border:1px solid var(--grid);border-radius:4px;color:var(--mute);background:var(--bg)}
 .kana span.on{background:var(--red);border-color:var(--red);color:var(--onblue);font-weight:700}
 .kana span.gap{visibility:hidden}
-.knote{margin:0 0 20px;font-size:14px;color:var(--mute)}
+.knote{margin:0 0 20px;font-size:16px}
 .btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.btns .hint{flex:1 1 100%;font-size:14px;color:var(--mute);margin:0}
+.btns .hint{flex:1 1 100%;font-size:15px;color:var(--mute);margin:0}
 button{font:inherit;font-weight:700;min-height:52px;padding:0 28px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;font-size:18px}
 button.pri{background:var(--blue);color:var(--onblue)}
 button.lite{border-color:transparent;background:transparent;padding:0 10px;font-weight:400;font-size:16px;text-decoration:underline}
@@ -48,6 +50,7 @@ button:disabled{opacity:.35;cursor:default}
 .log{list-style:none;margin:0;padding:0;border-top:1px solid var(--grid)}
 .log li{display:grid;grid-template-columns:2.4em 40px minmax(0,1fr);gap:10px;align-items:center;border-bottom:1px solid var(--grid);min-height:44px;font-size:14px;line-height:1.35;padding:2px 0}
 .log li.now{background:var(--sheet)}
+.log li.now .m{box-shadow:inset 0 0 0 2px var(--blue)}
 .log .n{color:var(--mute);text-align:right}
 .log .m{width:40px;height:40px;display:grid;place-items:center;font-size:26px;color:var(--red);box-shadow:inset 0 0 0 1px var(--grid);background:repeating-linear-gradient(to right,var(--dash) 0 3px,transparent 3px 6px) center/100% 1px no-repeat,repeating-linear-gradient(to bottom,var(--dash) 0 3px,transparent 3px 6px) center/1px 100% no-repeat}
 .log .t{color:var(--mute);overflow-wrap:anywhere}
@@ -60,7 +63,7 @@ button:disabled{opacity:.35;cursor:default}
 @keyframes draw{from{stroke-dashoffset:1200}}
 @media(prefers-reduced-motion:reduce){.big path{animation:none}}
 .res h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
-.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 20px;max-width:560px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 20px;max-width:560px;font-size:18px}
 .facts dt{color:var(--mute)}
 .facts dd{margin:0;font-weight:700}
 .chk{border-top:1px solid var(--grid);padding-top:16px;max-width:620px}
@@ -80,7 +83,7 @@ button:disabled{opacity:.35;cursor:default}
 .cols p{margin:0}
 [hidden]{display:none!important}
 @media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}.log{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border:0}.log li{display:block;border:0;min-height:0;padding:0}.log li .n,.log li .t{display:none}.log .m{width:100%;height:auto;aspect-ratio:1;font-size:20px}.log li.now .m{background-color:var(--sheet)}}
-@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr)}.big{justify-self:center}.btns button{flex:1 1 0;padding:0 12px}.btns .lite{flex:0 0 auto}.sheet{min-height:0}}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr)}.big{justify-self:center}.btns button{flex:1 1 0;padding:0 12px}.btns .lite{flex:0 0 auto}.sheet{min-height:0;padding:18px 14px}.kana{gap:2px}}
 </style>
 </head>
 <body>
@@ -93,7 +96,7 @@ button:disabled{opacity:.35;cursor:default}
 <p class="qno k" id="qno">問1</p>
 <p class="qpre" id="qpre">問題を読み込んでいます…</p>
 <ol class="conds k" id="conds"></ol>
-<div id="kanaBox" hidden><div class="kana k" id="kana" role="img"></div><p class="knote" id="knote"></p></div>
+<div id="kanaBox" hidden><p class="kcap" id="kcap"></p><div class="kana k" id="kana" role="img"></div><p class="knote" id="knote"></p></div>
 <div class="btns">
 <button class="pri" id="yes" type="button">はい</button>
 <button id="no" type="button">いいえ</button>
@@ -164,16 +167,17 @@ function drawQ(){
   $("back").disabled=!ans.length;
   drawKana(t.q[0]);
 }
-// 五十音表: columns あ行…わ行 (right to left like a printed table), rows あ段…お段; "" = empty cell
-const GOJU="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや ゆ よらりるれろわ   ん";
+// 五十音表: columns あ行…わ行 (right to left like a printed table), rows あ段…お段; "_" = empty cell
+const GOJU="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや_ゆ_よらりるれろわ___ん";
 const kata=c=>String.fromCharCode(c.charCodeAt(0)+0x60);
 function drawKana(q){
   const m=q.match(/^(音|訓)読みのどれかが、五十音表の「(.)」〜「(.)」.*（(濁る音[^）]*)）$/);
   $("kanaBox").hidden=!m;if(!m)return;
   const on=m[1]==="音",h=c=>on?String.fromCharCode(c.charCodeAt(0)-0x60):c,from=GOJU.indexOf(h(m[2])),to=GOJU.indexOf(h(m[3]));
   const hit=[];
-  $("kana").innerHTML=[...GOJU].map((c,i)=>{if(c===" ")return '<span class="gap"></span>';const y=i>=from&&i<=to;if(y)hit.push(on?kata(c):c);return `<span class="${y?"on":""}">${on?kata(c):c}</span>`}).join("");
+  $("kana").innerHTML=[...GOJU].map((c,i)=>{if(c==="_")return '<span class="gap"></span>';const y=i>=from&&i<=to;if(y)hit.push(on?kata(c):c);return `<span class="${y?"on":""}">${on?kata(c):c}</span>`}).join("");
   $("kana").setAttribute("aria-label","色のついた字："+hit.join("、"));
+  $("kcap").textContent=`「${m[2]}」から「${m[3]}」までの、色のついた${hit.length}字のどれかで始まれば「はい」`;
   $("knote").textContent=m[4]==="濁る音もふくむ"?(on?"濁る音もふくみます（「カ」に色があれば「ガ」も、「ハ」に色があれば「バ」「パ」も同じ）。":"濁る音もふくみます（「か」に色があれば「が」も、「は」に色があれば「ば」「ぱ」も同じ）。"):(on?"濁る音（ガ・ザ・ダ・バ・パ行）はふくみません。":"濁る音（が・ざ・だ・ば・ぱ行）はふくみません。");
 }
 const fmt=a=>a.length?a.map(x=>x.replace(".","・")).join("、"):"なし";
